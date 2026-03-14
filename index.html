@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Tienda de Productos</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+    <h1>🛒 Tienda de Productos</h1>
+
+    <div class="seccion">
+        <h2>Ver Productos</h2>
+        <button id="btnListar" onclick="listarProductos()">LISTA DE ARTICULOS</button>
+        <button class="btn-ordenar" onclick="ordenarPor('nombre')">Ordenar por Nombre</button>
+        <button class="btn-ordenar" onclick="ordenarPor('precio')">Ordenar por Precio</button>
+        <div id="listaProductos"></div>
+    </div>
+
+    <div class="seccion">
+        <h2>Agregar Producto</h2>
+        <div>
+            <input type="text" id="inputNombre" placeholder="Nombre del producto">
+            <input type="number" id="inputPrecio" placeholder="Precio">
+            <button onclick="agregarProducto()">AGREGAR NUEVO PRODUCTO</button>
+        </div>
+        <div id="mensaje"></div>
+    </div>
+
+    <script>
+        var productos = [];
+
+        function listarProductos() {
+            fetch('/productos')
+                .then(function(respuesta) {
+                    return respuesta.json();
+                })
+                .then(function(datos) {
+                    productos = datos;
+                    mostrarProductos(productos);
+                })
+                .catch(function(error) {
+                    alert('Error al obtener los productos');
+                });
+        }
+
+        function mostrarProductos(lista) {
+            var contenedor = document.getElementById('listaProductos');
+            contenedor.innerHTML = '';
+
+            for (var i = 0; i < lista.length; i++) {
+                var div = document.createElement('div');
+                div.className = 'producto';
+
+                div.innerHTML =
+                    '<img src="https://via.placeholder.com/50x50.png?text=' + lista[i].nombre.charAt(0) + '" alt="producto">' +
+                    '<span class="producto-nombre">' + lista[i].nombre + '</span>' +
+                    '<span class="producto-precio">$' + lista[i].precio.toLocaleString() + '</span>';
+
+                contenedor.appendChild(div);
+            }
+        }
+
+        function ordenarPor(campo) {
+            if (productos.length === 0) {
+                alert('Primero carga la lista de productos');
+                return;
+            }
+
+            if (campo === 'nombre') {
+                productos.sort(function(a, b) {
+                    if (a.nombre < b.nombre) return -1;
+                    if (a.nombre > b.nombre) return 1;
+                    return 0;
+                });
+            } else if (campo === 'precio') {
+                productos.sort(function(a, b) {
+                    return a.precio - b.precio;
+                });
+            }
+
+            mostrarProductos(productos);
+        }
+
+        function agregarProducto() {
+            var nombre = document.getElementById('inputNombre').value;
+            var precio = document.getElementById('inputPrecio').value;
+
+            if (nombre === '' || precio === '') {
+                mostrarMensaje('Por favor completa ambos campos', 'error-msg');
+                return;
+            }
+
+            var producto = {
+                nombre: nombre,
+                precio: parseInt(precio)
+            };
+
+            fetch('/productos', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(producto)
+            })
+            .then(function(respuesta) {
+                return respuesta.json();
+            })
+            .then(function(datos) {
+                if (datos.error) {
+                    mostrarMensaje(datos.error, 'error-msg');
+                } else {
+                    mostrarMensaje('Producto agregado correctamente', 'exito');
+                    document.getElementById('inputNombre').value = '';
+                    document.getElementById('inputPrecio').value = '';
+                    listarProductos();
+                }
+            })
+            .catch(function(error) {
+                mostrarMensaje('Error al agregar el producto', 'error-msg');
+            });
+        }
+
+        function mostrarMensaje(texto, tipo) {
+            var div = document.getElementById('mensaje');
+            div.textContent = texto;
+            div.className = tipo;
+            div.style.display = 'block';
+
+            setTimeout(function() {
+                div.style.display = 'none';
+            }, 3000);
+        }
+    </script>
+
+</body>
+</html>

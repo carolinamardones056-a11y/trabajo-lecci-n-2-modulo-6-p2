@@ -1,0 +1,7 @@
+Zapatillas, 25990
+Jeans, 12990
+Polera, 8990
+Chaqueta, 35990
+Gorro, 5990
+
+Bufanda, 4990
